@@ -1,0 +1,47 @@
+.review-page {
+  width: min(100% - 2rem, 680px);
+  margin: 2rem auto;
+}
+
+.review-page h1 {
+  margin-bottom: 1rem;
+}
+
+.review-panel {
+  display: grid;
+  gap: 0.8rem;
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+  background: white;
+  border: 1px solid #dbe4ee;
+  border-radius: 12px;
+}
+
+.review-panel label {
+  display: grid;
+  gap: 0.35rem;
+  font-weight: 600;
+}
+
+.review-panel select,
+.review-panel input,
+.review-panel textarea {
+  width: 100%;
+  padding: 0.65rem;
+  border: 1px solid #a8b7c9;
+  border-radius: 6px;
+  font: inherit;
+}
+
+.review-panel textarea {
+  resize: vertical;
+}
+
+.review-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.review-page [role="status"]:not(:empty) {
+  margin: 1rem 0;
+}
