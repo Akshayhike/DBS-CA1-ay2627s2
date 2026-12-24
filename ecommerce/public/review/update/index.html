@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Edit Review | HydroMax Shop</title>
+  <link rel="stylesheet" href="/product/retrieve/style.css">
+  <link rel="stylesheet" href="/review/style.css">
+  <script defer src="/review/api.js"></script>
+  <script defer src="/review/manage.js"></script>
+  <script defer src="/review/update/script.js"></script>
+</head>
+<body>
+  <nav class="navbar" aria-label="Shop navigation">
+    <a class="nav-brand" href="/product/retrieve">HydroMax Shop</a>
+    <div class="nav-links">
+      <span class="nav-welcome">Welcome, <strong id="navUsername">User</strong></span>
+      <a class="nav-link" href="/review/retrieve/all">My Reviews</a>
+    </div>
+  </nav>
+  <main class="review-page">
+    <h1>Edit Review</h1>
+    <form id="reviewForm" class="review-panel" hidden>
+      <h2 id="productName"></h2>
+      <label>Rating (1–5)
+        <input name="rating" type="number" min="1" max="5" step="1" required>
+      </label>
+      <label>Review
+        <textarea name="reviewText" rows="5" required></textarea>
+      </label>
+      <div class="review-actions">
+        <button class="btn-review" type="submit">Save changes</button>
+        <a href="/review/retrieve/all">Cancel</a>
+      </div>
+    </form>
+    <p id="message" role="status">Loading review…</p>
+  </main>
+</body>
+</html>

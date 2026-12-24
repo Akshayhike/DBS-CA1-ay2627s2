@@ -45,3 +45,36 @@
 .review-page [role="status"]:not(:empty) {
   margin: 1rem 0;
 }
+
+.review-actions {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.review-actions a {
+  color: #155887;
+  font-weight: 600;
+}
+
+.review-actions .review-danger {
+  color: #a22323;
+}
+
+.review-actions .btn-review {
+  width: auto;
+  padding-inline: 1.25rem;
+}
+
+.review-actions .btn-delete {
+  background: #a22323;
+}
+
+.review-actions button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.review-panel[hidden] {
+  display: none;
+}

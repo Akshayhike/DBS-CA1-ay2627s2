@@ -21,7 +21,17 @@ document.addEventListener("DOMContentLoaded", async () => {
       body.className = "review-text";
       // Render customer input as text so it cannot become page markup.
       body.textContent = review.reviewText;
-      card.append(title, rating, body);
+      const actions = document.createElement("div");
+      actions.className = "review-actions";
+      const edit = document.createElement("a");
+      edit.href = `/review/update/?id=${review.id}`;
+      edit.textContent = "Edit";
+      const remove = document.createElement("a");
+      remove.href = `/review/delete/?id=${review.id}`;
+      remove.textContent = "Delete";
+      remove.className = "review-danger";
+      actions.append(edit, remove);
+      card.append(title, rating, body, actions);
       list.append(card);
     }
   } catch (err) {

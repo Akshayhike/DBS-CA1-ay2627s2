@@ -1,10 +1,10 @@
-// TODO: Implement the code to delete a review and its associated comments
-document.addEventListener("DOMContentLoaded", () => {
-    const token = localStorage.getItem("token");
-    if (!token) {
-        window.location.href = "/auth/login";
-        return;
-    }
-    const username = localStorage.getItem("username") || "User";
-    document.getElementById("navUsername").textContent = username;
-});
+function showReview(form, review) {
+  form.querySelector("#rating").textContent = `${review.rating} / 5 stars`;
+  form.querySelector("#reviewText").textContent = review.reviewText;
+}
+
+function deleteReview(form, reviewId) {
+  return reviewRequest(`/api/review/delete/${reviewId}`, { method: "DELETE" });
+}
+
+setupReviewForm(showReview, deleteReview);

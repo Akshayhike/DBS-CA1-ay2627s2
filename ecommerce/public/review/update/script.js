@@ -1,10 +1,17 @@
-// TODO: Implement the code for the review update functionality
-document.addEventListener("DOMContentLoaded", () => {
-    const token = localStorage.getItem("token");
-    if (!token) {
-        window.location.href = "/auth/login";
-        return;
-    }
-    const username = localStorage.getItem("username") || "User";
-    document.getElementById("navUsername").textContent = username;
-});
+function fillEditForm(form, review) {
+  form.elements.rating.value = review.rating;
+  form.elements.reviewText.value = review.reviewText;
+}
+
+function saveChanges(form, reviewId) {
+  return reviewRequest(`/api/review/update/${reviewId}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      rating: Number(form.elements.rating.value),
+      reviewText: form.elements.reviewText.value,
+    }),
+  });
+}
+
+setupReviewForm(fillEditForm, saveChanges);
