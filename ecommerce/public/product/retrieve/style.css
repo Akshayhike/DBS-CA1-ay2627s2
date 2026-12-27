@@ -319,3 +319,70 @@ body {
 
 .no-results-icon { font-size: 3rem; margin-bottom: 12px; }
 .no-results h3 { font-size: 1.1rem; margin-bottom: 6px; color: #555; }
+
+.view-reviews {
+  display: block;
+  width: fit-content;
+  margin: 12px auto 0;
+  color: #0f4c75;
+  font-weight: 600;
+}
+
+.filter-bar[hidden], .view-reviews[hidden] { display: none; }
+
+.discussions, #backToProducts {
+  max-width: 760px;
+  margin: 0 auto 1rem;
+}
+
+#backToProducts { width: 100%; }
+
+.discussion {
+  background: white;
+  border: 1px solid #dbe4ee;
+  border-radius: 12px;
+  padding: 1.25rem;
+  margin-bottom: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+.discussion h2 { font-size: 1.1rem; color: #0f4c75; }
+.discussion h3 { font-size: 1rem; }
+.discussion p { white-space: pre-wrap; line-height: 1.5; }
+.review-body { margin: 0.65rem 0 1rem; }
+.thread { list-style: none; }
+.comment { padding-top: 0.85rem; }
+.comment strong { font-size: 0.9rem; }
+
+/* Keep nested replies readable on small screens. */
+.comment .thread:not(:empty) {
+  border-left: 2px solid #dbe4ee;
+  padding-left: min(4%, 1.2rem);
+}
+
+.comment-actions { display: flex; gap: 1rem; }
+.comment-actions button {
+  background: transparent;
+  border: 0;
+  color: #155887;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 0.4rem 0;
+  cursor: pointer;
+}
+
+.comment-actions .delete-comment { color: #a22323; }
+.comment-form { margin-top: 0.8rem; }
+.comment-form label { display: grid; gap: 0.35rem; font-weight: 600; }
+.comment-form textarea {
+  width: 100%;
+  padding: 0.65rem;
+  border: 1px solid #a8b7c9;
+  border-radius: 6px;
+  resize: vertical;
+  font: inherit;
+}
+
+.comment-form .btn-review { width: auto; margin-top: 0.5rem; }
+.discussion [role="status"]:not(:empty) { margin-top: 0.75rem; color: #334f65; }

@@ -25,13 +25,15 @@
   <!-- Page Header -->
   <div class="page-header">
     <div class="page-header-inner">
-      <h1>Our Products</h1>
-      <p>Discover our range of premium stainless steel bottles</p>
+      <h1 id="pageTitle">Our Products</h1>
+      <p id="pageDescription">Discover our range of premium stainless steel bottles</p>
     </div>
   </div>
 
   <!-- Main Content -->
   <main class="main-content">
+
+    <a id="backToProducts" class="view-reviews" href="/product/retrieve/" hidden>← All products</a>
 
     <!-- Search & Filter Bar -->
     <div class="filter-bar">
@@ -81,10 +83,45 @@
 
   </main>
 
+  <template id="reviewTemplate">
+    <article class="discussion">
+      <h2></h2>
+      <p class="review-body"></p>
+      <h3>Comments</h3>
+      <ul class="thread"></ul>
+      <p class="discussion-status" role="status"></p>
+    </article>
+  </template>
+
+  <template id="commentTemplate">
+    <li class="comment">
+      <strong></strong>
+      <p></p>
+      <div class="comment-actions">
+        <button type="button" class="reply">Reply</button>
+        <button type="button" class="delete-comment">Delete</button>
+      </div>
+      <ul class="thread"></ul>
+    </li>
+  </template>
+
+  <template id="commentFormTemplate">
+    <form class="comment-form">
+      <label>
+        <span>Write a comment</span>
+        <textarea rows="2" name="commentText" required></textarea>
+      </label>
+      <button class="btn-review" type="submit">Post comment</button>
+      <p role="status"></p>
+    </form>
+  </template>
+
   <footer class="footer">
     <p>© 2025 HydroMax Shop · ST0525 Database Systems CA1</p>
   </footer>
 
+  <script src="/review/api.js"></script>
+  <script src="/product/retrieve/comments.js"></script>
   <script src="/product/retrieve/script.js"></script>
 </body>
 </html>

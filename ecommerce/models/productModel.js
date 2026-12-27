@@ -13,12 +13,15 @@ const getProductById = async (id) => {
 const getProductWithReviews = async (id) => {
   const product = await query("SELECT * FROM public.product WHERE id = $1", [id]);
   const reviews = await query(
-    `SELECT r.id, r.rating, r.review_text, r.updated_at,
-            m.username AS member_username
+    `SELECT r.id, r.member_id, r.rating, r.review_text, r.updated_at::text AS updated_at,
+            m.username AS member_username,
+            -- Collect each discussion in the same request, including reviews with zero comments.
+            COALESCE((SELECT json_agg(c ORDER BY c.created_at, c.id)
+                      FROM public.get_comments(r.id) AS c), '[]'::json) AS comments
      FROM public.review r
      JOIN public.member m ON r.member_id = m.id
      WHERE r.product_id = $1
-     ORDER BY r.updated_at DESC`,
+     ORDER BY r.updated_at DESC, r.id DESC`,
     [id]
   );
   return { product: product.rows[0], reviews: reviews.rows };
