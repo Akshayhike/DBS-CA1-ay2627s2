@@ -2,6 +2,7 @@ const filters = document.getElementById("filters");
 const message = document.getElementById("message");
 const tableBody = document.getElementById("summaryTableBody");
 const resultCount = document.getElementById("resultCount");
+const exportButton = document.getElementById("exportCSV");
 const amountFormat = new Intl.NumberFormat("en-SG", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const displayDate = new Intl.DateTimeFormat("en-SG", {
   day: "2-digit", month: "short", year: "numeric",
@@ -13,6 +14,7 @@ if (!localStorage.getItem("token") || localStorage.getItem("role") !== "1") {
 } else {
   document.getElementById("navUsername").textContent = localStorage.getItem("username") || "Admin";
   setDefaultDates();
+  exportButton.addEventListener("click", exportCSV);
   filters.addEventListener("submit", (event) => {
     event.preventDefault();
     loadSummary();
@@ -114,6 +116,7 @@ function renderTable(rows) {
     fragment.append(tr);
   }
   tableBody.replaceChildren(fragment);
+  exportButton.disabled = false;
   resultCount.textContent = `${rows.length} product row${rows.length === 1 ? "" : "s"}`;
 }
 
@@ -126,6 +129,7 @@ function updateStatCards(summary) {
 }
 
 function clearTable(prompt, count) {
+  exportButton.disabled = true;
   const row = document.createElement("tr");
   const cell = row.insertCell();
   cell.colSpan = 10;
@@ -138,15 +142,30 @@ function clearTable(prompt, count) {
   });
 }
 
-// =============================================================
-// TODO: Implement this function to export the table as CSV
-// This function should:
-// 1. Read the table rows from the HTML table
-// 2. Convert the rows to CSV format
-// 3. Trigger a file download
-// =============================================================
+function csvCell(cell) {
+  let value = cell.textContent;
+  // A customer or product name can start with a spreadsheet formula character.
+  if (/^\s*[=+@-]/.test(value)) {
+    value = "'" + value;
+  }
+  // Quote every field to keep commas and line breaks inside their original cell.
+  return '"' + value.replaceAll('"', '""') + '"';
+}
+
 function exportCSV() {
-// Optional: Students to implement this function 
+  if (exportButton.disabled) return;
+
+  // Reuse the displayed headers, filters and sort order without another database call.
+  const table = document.getElementById("summaryTable");
+  const rows = Array.from(table.rows, (row) => Array.from(row.cells, csvCell).join(","));
+  const csv = rows.join("\r\n") + "\r\n";
+  // The UTF-8 byte order mark helps Excel recognise names with accented characters.
+  const file = new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(file);
+  link.download = `sales-order-summary-${formatDate(new Date())}.csv`;
+  link.click();
+  URL.revokeObjectURL(link.href);
 }
 
 function showMessage(el, msg, type) {
