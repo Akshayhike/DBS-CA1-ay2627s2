@@ -1,102 +1,141 @@
-// Basic instructions are provided to guide students.
-// Students are required to implement any additional code deem necessary
-// for their app to work.
-document.addEventListener("DOMContentLoaded", () => {
-  const token = localStorage.getItem("token");
-  const role = localStorage.getItem("role");
+const filters = document.getElementById("filters");
+const message = document.getElementById("message");
+const tableBody = document.getElementById("summaryTableBody");
+const resultCount = document.getElementById("resultCount");
+const amountFormat = new Intl.NumberFormat("en-SG", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const displayDate = new Intl.DateTimeFormat("en-SG", {
+  day: "2-digit", month: "short", year: "numeric",
+});
+let pendingSearch;
 
-  // Redirect non-admins away
-  if (!token || parseInt(role) !== 1) {
-    window.location.href = "/auth/login";
+if (!localStorage.getItem("token") || localStorage.getItem("role") !== "1") {
+  window.location.replace("/auth/login");
+} else {
+  document.getElementById("navUsername").textContent = localStorage.getItem("username") || "Admin";
+  setDefaultDates();
+  filters.addEventListener("submit", (event) => {
+    event.preventDefault();
+    loadSummary();
+  });
+  filters.addEventListener("reset", () => {
+    pendingSearch?.abort();
+    message.className = "message hidden";
+    clearTable("Use the filters above and click Search to load data.", "No data loaded");
+  });
+  document.getElementById("allDates").addEventListener("click", () => {
+    filters.elements.startDate.value = "";
+    filters.elements.endDate.value = "";
+    loadSummary();
+  });
+}
+
+function formatCurrency(amount) {
+  return `S$${amountFormat.format(amount)}`;
+}
+
+function setDefaultDates() {
+  // Clamp the starting day to the last day of the target month, e.g. 31 August to 28 February.
+  const today = new Date();
+  const start = new Date(today.getFullYear(), today.getMonth() - 6, 1);
+  const lastDay = new Date(start.getFullYear(), start.getMonth() + 1, 0).getDate();
+  start.setDate(Math.min(today.getDate(), lastDay));
+  filters.elements.startDate.defaultValue = formatDate(start);
+  filters.elements.endDate.defaultValue = formatDate(today);
+}
+
+function formatDate(date) {
+  // Date inputs use the administrator's local calendar day.
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
+async function loadSummary() {
+  // A slow response from an earlier search must never replace the latest results.
+  pendingSearch?.abort();
+  const request = new AbortController();
+  pendingSearch = request;
+  message.className = "message hidden";
+  const params = new URLSearchParams(new FormData(filters));
+  const startDate = params.get("startDate");
+  const endDate = params.get("endDate");
+  if (startDate && endDate && startDate > endDate) {
+    showMessage(message, "Start date cannot be after end date.", "error");
+    clearTable("Correct the dates and search again.", "Invalid dates");
     return;
   }
 
-  const username = localStorage.getItem("username") || "Admin";
-  document.getElementById("navUsername").textContent = username;
-
-  // Set default date range: last 6 months to today
-  const today = new Date();
-  const sixMonthsAgo = new Date();
-  sixMonthsAgo.setMonth(today.getMonth() - 6);
-
-  document.getElementById("endDate").value = formatDate(today);
-  document.getElementById("startDate").value = formatDate(sixMonthsAgo);
-});
-
-function formatDate(date) {
-  return date.toISOString().split("T")[0];
-}
-
-// =============================================================
-// TODO: Implement this function to load the sales order summary
-// This function should:
-// 1. Read the filter values from the form
-// 2. Send a GET request to the API endpoint with the filters
-// 3. Display the results in the table 
-// 4. Update the stat cards with the summary data
-// =============================================================
-async function loadSummary() {
-// TODO: Students to implement this function  
-}
-
-// =============================================================
-// TODO: Implement this function to render the table
-// This function should:
-// 1. Accept an array of rows as a parameter
-// 2. Loop through the rows and generate HTML table rows
-// 3. Dispaly the rows in the table body
-// =============================================================
-function renderTable(rows) {
-// TODO: Students to implement this function
-}
-
-// =============================================================
-// TODO: Implement this function to update the stat cards
-// This function should:
-// 1. Accept an array of rows as a parameter
-// 2. Calculate the total orders, total revenue, total customers
-//    and average order value 
-// 3. Display the values in the stat cards
-// =============================================================
-function updateStatCards(rows) {
-// TODO: Students to implement this function
-}
-
-function clearTable() {
-  const tbody = document.getElementById("summaryTableBody");
-  const countEl = document.getElementById("resultCount");
-  countEl.textContent = "No data loaded";
-  tbody.innerHTML = `
-    <tr>
-      <td colspan="10" class="table-placeholder">
-        <div class="placeholder-content">
-          <div class="placeholder-icon">📊</div>
-          <p>Use the filters above and click <strong>Search</strong> to load data.</p>
-        </div>
-      </td>
-    </tr>`;
-
-  // Reset stat cards
-  ["statTotalOrders", "statTotalRevenue", "statTotalCustomers", "statAvgOrder"]
-    .forEach((id) => {
-      document.getElementById(id).textContent = "–";
+  clearTable("Loading sales data…", "Loading…");
+  try {
+    const response = await fetch(`/api/admin/dashboard/salesOrderSummary?${params}`, {
+      headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+      signal: request.signal,
     });
+    if (response.status === 401 || response.status === 403) {
+      window.location.replace("/auth/login");
+      return;
+    }
+    const result = await response.json();
+    if (request.signal.aborted) return;
+    if (!response.ok || !result.success) {
+      throw new Error(result.message || "Could not load the sales summary.");
+    }
+    renderTable(result.data);
+    updateStatCards(result.summary);
+  } catch (err) {
+    if (request.signal.aborted) return;
+    showMessage(message, err.message, "error");
+    clearTable("Try searching again.", "Search failed");
+  }
 }
 
-function resetFilters() {
-  const today = new Date();
-  const sixMonthsAgo = new Date();
-  sixMonthsAgo.setMonth(today.getMonth() - 6);
+function renderTable(rows) {
+  if (rows.length === 0) {
+    clearTable("No matching orders. Try All dates or change a filter.", "0 rows");
+    return;
+  }
 
-  document.getElementById("startDate").value = formatDate(sixMonthsAgo);
-  document.getElementById("endDate").value = formatDate(today);
-  document.getElementById("productCategory").value = "";
-  document.getElementById("sortBy").value = "order_date";
-  document.getElementById("genderFilter").value = "";
-  document.getElementById("statusFilter").value = "";
+  const fragment = document.createDocumentFragment();
+  for (const row of rows) {
+    const tr = document.createElement("tr");
+    // The database returns one row per product in an order. Treat names as plain text.
+    const fields = [
+      `#${row.orderId}`, displayDate.format(new Date(row.orderDatetime)),
+      row.customerName, row.gender, row.productName, row.productType,
+      row.quantity, formatCurrency(row.unitPrice), formatCurrency(row.totalAmount),
+    ];
+    for (const field of fields) {
+      tr.insertCell().textContent = field ?? "–";
+    }
+    const badge = document.createElement("span");
+    badge.className = `status-badge status-${row.status?.toLowerCase()}`;
+    badge.textContent = row.status || "–";
+    tr.insertCell().append(badge);
+    fragment.append(tr);
+  }
+  tableBody.replaceChildren(fragment);
+  resultCount.textContent = `${rows.length} product row${rows.length === 1 ? "" : "s"}`;
+}
 
-  clearTable();
-  document.getElementById("message").className = "message hidden";
+function updateStatCards(summary) {
+  // PostgreSQL counts distinct orders and calculates revenue from completed sales.
+  document.getElementById("statTotalOrders").textContent = summary.totalOrders;
+  document.getElementById("statTotalRevenue").textContent = formatCurrency(summary.totalRevenue);
+  document.getElementById("statTotalCustomers").textContent = summary.totalCustomers;
+  document.getElementById("statAvgOrder").textContent = formatCurrency(summary.avgOrder);
+}
+
+function clearTable(prompt, count) {
+  const row = document.createElement("tr");
+  const cell = row.insertCell();
+  cell.colSpan = 10;
+  cell.className = "table-placeholder";
+  cell.textContent = prompt;
+  tableBody.replaceChildren(row);
+  resultCount.textContent = count;
+  document.querySelectorAll(".stat-value").forEach((card) => {
+    card.textContent = "–";
+  });
 }
 
 // =============================================================

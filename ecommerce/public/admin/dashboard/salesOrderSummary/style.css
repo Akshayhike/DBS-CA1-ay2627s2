@@ -162,7 +162,8 @@ body {
   transition: background 0.2s;
 }
 
-.btn-export:hover { background: #235f60; }
+.btn-export:disabled { opacity: 0.55; cursor: default; }
+.btn-export:hover:enabled { background: #235f60; }
 
 /* ── Stat Cards ── */
 .stat-cards {
@@ -286,6 +287,7 @@ body {
 
 .filter-actions {
   display: flex;
+  gap: 12px;
   justify-content: flex-end;
 }
 

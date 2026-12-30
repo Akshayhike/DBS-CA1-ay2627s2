@@ -59,7 +59,7 @@
           <p class="page-subtitle">Filter, sort and analyse sales data across all orders</p>
         </div>
         <div class="title-actions">
-          <button class="btn-export" onclick="exportCSV()">⬇ Export CSV</button>
+          <button class="btn-export" disabled title="CSV export is pending">⬇ Export CSV</button>
         </div>
       </div>
 
@@ -76,7 +76,7 @@
           <div class="stat-icon" style="background:#d4edda;">💰</div>
           <div class="stat-info">
             <div class="stat-value" id="statTotalRevenue">–</div>
-            <div class="stat-label">Total Revenue</div>
+            <div class="stat-label">Completed Revenue</div>
           </div>
         </div>
         <div class="stat-card">
@@ -90,46 +90,46 @@
           <div class="stat-icon" style="background:#f8d7da;">📈</div>
           <div class="stat-info">
             <div class="stat-value" id="statAvgOrder">–</div>
-            <div class="stat-label">Avg Order Value</div>
+            <div class="stat-label">Avg Completed Order Value</div>
           </div>
         </div>
       </div>
 
       <!-- Filter Panel -->
-      <div class="filter-panel">
+      <form class="filter-panel" id="filters">
         <div class="filter-panel-header">
           <h2 class="filter-panel-title">
             <span>🔍</span> Filter &amp; Sort
           </h2>
-          <button class="btn-reset" onclick="resetFilters()">↺ Reset Filters</button>
+          <button class="btn-reset" type="reset">↺ Reset Filters</button>
         </div>
 
         <div class="filter-grid">
 
           <!-- Start Date -->
           <div class="filter-group">
-            <label class="filter-label">Start Date</label>
+            <label class="filter-label" for="startDate">Start Date</label>
             <input
               type="date"
-              id="startDate"
+              id="startDate" name="startDate"
               class="filter-input"
             />
           </div>
 
           <!-- End Date -->
           <div class="filter-group">
-            <label class="filter-label">End Date</label>
+            <label class="filter-label" for="endDate">End Date</label>
             <input
               type="date"
-              id="endDate"
+              id="endDate" name="endDate"
               class="filter-input"
             />
           </div>
 
           <!-- Product Category -->
           <div class="filter-group">
-            <label class="filter-label">Product Category</label>
-            <select id="productCategory" class="filter-input">
+            <label class="filter-label" for="productCategory">Product Category</label>
+            <select id="productCategory" name="productType" class="filter-input">
               <option value="">All Categories</option>
               <option value="Classic Bottle">Classic Bottle</option>
               <option value="Insulated Bottle">Insulated Bottle</option>
@@ -149,8 +149,8 @@
 
           <!-- Sort By -->
           <div class="filter-group">
-            <label class="filter-label">Sort By</label>
-            <select id="sortBy" class="filter-input">
+            <label class="filter-label" for="sortBy">Sort By</label>
+            <select id="sortBy" name="sortBy" class="filter-input">
               <option value="order_date">Order Date (Latest First)</option>
               <option value="total_amount">Total Amount (Highest First)</option>
               <option value="customer_name">Customer Name (A–Z)</option>
@@ -160,8 +160,8 @@
 
           <!-- Gender (bonus filter) -->
           <div class="filter-group">
-            <label class="filter-label">Gender</label>
-            <select id="genderFilter" class="filter-input">
+            <label class="filter-label" for="genderFilter">Gender</label>
+            <select id="genderFilter" name="gender" class="filter-input">
               <option value="">All Genders</option>
               <option value="M">Male</option>
               <option value="F">Female</option>
@@ -170,8 +170,8 @@
 
           <!-- Status Filter -->
           <div class="filter-group">
-            <label class="filter-label">Order Status</label>
-            <select id="statusFilter" class="filter-input">
+            <label class="filter-label" for="statusFilter">Order Status</label>
+            <select id="statusFilter" name="status" class="filter-input">
               <option value="">All Statuses</option>
               <option value="COMPLETED">Completed</option>
               <option value="PACKING">Packing</option>
@@ -183,20 +183,21 @@
 
         <!-- Search Button -->
         <div class="filter-actions">
-          <button class="btn-search" onclick="loadSummary()">
+          <button class="btn-reset" type="button" id="allDates">All dates</button>
+          <button class="btn-search" type="submit">
             🔍 Search
           </button>
         </div>
-      </div>
+      </form>
 
       <!-- Message -->
-      <div id="message" class="message hidden"></div>
+      <div id="message" role="alert" class="message hidden"></div>
 
       <!-- Results Table -->
       <div class="table-panel">
         <div class="table-panel-header">
           <h2 class="table-panel-title">📋 Results</h2>
-          <span class="table-count" id="resultCount">No data loaded</span>
+          <span class="table-count" id="resultCount" role="status">No data loaded</span>
         </div>
 
         <div class="table-wrapper">
